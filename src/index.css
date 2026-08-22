@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Lora', Georgia, serif;
+  --font-body: 'Outfit', system-ui, sans-serif;
+
+  --color-navy: #1a3a5c;
+  --color-navy-light: #234872;
+  --color-blue: #2d7dd2;
+  --color-blue-light: #e8f1fb;
+  --color-sky: #4a9fd5;
+  --color-teal: #1a7c6e;
+  --color-surface: #f4f7fb;
+  --color-border: #d8e3ef;
+  --color-muted: #6b7a8f;
+  --color-success: #1a7c6e;
+  --color-warn: #b45309;
+  --color-danger: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: #f4f7fb;
+  color: #1a2533;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c5d1de; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9aafbf; }
