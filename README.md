@@ -46,7 +46,7 @@
 ## 🔄 Interactive Platform Workflow
 <div align="center">
 
-![ShareShifa Platform Workflow](./downloads/Gemini_Generated_Image_czga9yczga9yczga.jpg)
+![ShareShifa Platform Workflow](./Gemini_Generated_Image_czga9yczga9yczga.jpg)
 
 </div>
 
