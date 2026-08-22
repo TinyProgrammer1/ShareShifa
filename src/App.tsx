@@ -619,6 +619,12 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
                 desc: "The lender certifies equipment serviceability or lab condition integrity before confirming. The patient is redirected or the resource is dispatched — care is expedited.",
                 icon: "✅",
               },
+              {
+                step: "04",
+                title: "Choose Subscription Plan",
+                desc: "Select a monthly or annual network subscription that fits your hospital. Your plan gives your facility access to the capacity-sharing network, resource matching, scheduling, and network coordination tools.",
+                icon: "💳",
+              }
             ].map((item) => (
               <div
                 key={item.step}
@@ -919,6 +925,7 @@ function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
   adminEmail: "",
   adminPhone: "",
   tempPassword: "",
+  billingCycle: "monthly",
 });
 
   const hospitalTypes = [
@@ -979,10 +986,25 @@ const handleFinalSubmit = async () => {
 
 if (submitted) {
   return (
-    <ChoosePlanPage
-      hospitalId={newHospitalId}
-      onPlanChosen={() => setScreen("login")}
-    />
+    <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center">
+      <div className="text-5xl mb-4">✓</div>
+
+      <h2 className="font-display text-2xl font-bold text-[#1a3a5c]">
+        Application Submitted
+      </h2>
+
+      <p className="text-[#6b7a8f] text-sm mt-2">
+        Your hospital has been registered successfully. Our team will review
+        your application and activate your network subscription.
+      </p>
+
+      <button
+        onClick={() => setScreen("login")}
+        className="mt-6 bg-[#1a3a5c] text-white px-6 py-2.5 rounded-lg text-sm font-medium"
+      >
+        Continue to Login
+      </button>
+    </div>
   );
 }
   
@@ -1000,6 +1022,7 @@ if (submitted) {
           [1, "Facility Details"],
           [2, "Departments"],
           [3, "Administrative Contact"],
+          [4, "Choose Plan"],
         ].map(([n, label]) => (
           <div key={n} className="flex items-center gap-2 flex-1">
             <div
@@ -1016,7 +1039,7 @@ if (submitted) {
             >
               {label}
             </span>
-            {Number(n) < 3 && (
+            {Number(n) < 4 && (
               <div className="flex-1 h-px bg-[#d8e3ef] mx-1 hidden sm:block" />
             )}
           </div>
@@ -1186,6 +1209,133 @@ if (submitted) {
           </>
         )}
 
+        {step === 4 && (
+  <>
+    <div>
+      <p className="text-sm text-[#6b7a8f] mb-6">
+        Choose a subscription plan for your hospital. Your plan gives your
+        facility access to the network, resource matching,
+        capacity listings, and booking tools.
+      </p>
+
+      {/* Billing Toggle */}
+      <div className="flex justify-center mb-6">
+        <div className="inline-flex bg-[#f4f7fb] rounded-lg p-1 border border-[#d8e3ef]">
+          <button
+            type="button"
+            onClick={() =>
+              setForm((f) => ({ ...f, billingCycle: "monthly" }))
+            }
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+              form.billingCycle === "monthly"
+                ? "bg-white text-[#1a3a5c] shadow-sm"
+                : "text-[#6b7a8f]"
+            }`}
+          >
+            Monthly
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setForm((f) => ({ ...f, billingCycle: "annual" }))
+            }
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+              form.billingCycle === "annual"
+                ? "bg-white text-[#1a3a5c] shadow-sm"
+                : "text-[#6b7a8f]"
+            }`}
+          >
+            Annual
+          </button>
+        </div>
+      </div>
+
+      {/* Plan Card */}
+      <div className="border-2 border-[#2d7dd2] bg-[#f8fbff] rounded-xl p-6 relative">
+        {form.billingCycle === "annual" && (
+          <div className="absolute top-4 right-4 bg-[#e8f1fb] text-[#2d7dd2] text-xs font-semibold px-2.5 py-1 rounded-full">
+            BEST VALUE
+          </div>
+        )}
+
+        <div className="mb-4">
+
+          <h3 className="font-display text-2xl font-bold text-[#1a3a5c]">
+            Hospital Network Plan
+          </h3>
+
+          <p className="text-sm text-[#6b7a8f] mt-1">
+            Everything your hospital needs to share and access unused
+            healthcare capacity.
+          </p>
+        </div>
+
+        {/* Price */}
+        <div className="mb-6">
+          <span className="text-4xl font-bold text-[#1a3a5c]">
+            {form.billingCycle === "monthly" ? "$299" : "$2,990"}
+          </span>
+
+          <span className="text-sm text-[#6b7a8f] ml-1">
+            {form.billingCycle === "monthly" ? "/ month" : "/ year"}
+          </span>
+
+          {form.billingCycle === "annual" && (
+            <p className="text-xs text-[#2d7dd2] font-medium mt-1">
+              Save $598 compared to monthly billing
+            </p>
+          )}
+        </div>
+
+        {/* Features */}
+        <div className="space-y-3">
+          {[
+            "Access the Capacit-E hospital network",
+            "List available resources and capacity",
+            "Browse capacity at other hospitals",
+            "Smart resource matching",
+            "Booking and allocation tools",
+            "Hospital utilization dashboard",
+            "Network coordination and support",
+          ].map((feature) => (
+            <div
+              key={feature}
+              className="flex items-center gap-2 text-sm text-[#4d6075]"
+            >
+              <span className="text-[#2d7dd2] font-bold">✓</span>
+              {feature}
+            </div>
+          ))}
+        </div>
+
+        {/* Selected Plan */}
+        <div className="mt-6 pt-5 border-t border-[#d8e3ef]">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-[#6b7a8f]">Billing</span>
+            <span className="font-medium text-[#1a3a5c] capitalize">
+              {form.billingCycle}
+            </span>
+          </div>
+
+          <div className="flex justify-between items-center mt-2">
+            <span className="text-[#6b7a8f]">Subscription</span>
+            <span className="font-medium text-[#1a3a5c]">
+              Hospital Network Plan
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-xs text-[#8a98a8] mt-4 text-center">
+        Your subscription will begin after your application is approved.
+      </p>
+    </div>
+  </>
+)}
+
+        
+
               {registerError && (
   <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 text-xs text-red-700 mb-3">
     {registerError}
@@ -1203,10 +1353,10 @@ if (submitted) {
           {step > 1 ? "← Back" : "Cancel"}
         </button>
         <button
-        onClick={() => (step < 3 ? setStep(step + 1) : handleFinalSubmit())}
+        onClick={() => (step < 4 ? setStep(step + 1) : handleFinalSubmit())}
         className="bg-[#1a3a5c] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
          >
-                  {step < 3 ? "Continue →" : "Submit Application"}
+                  {step < 4 ? "Continue →" : "Submit Application"}
          </button>
 
       </div>
