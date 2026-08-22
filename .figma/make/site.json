@@ -1,0 +1,10 @@
+{
+  "description": "Streamline hospital resource sharing by allowing partnered facilities to lend and rent medical equipment and services, ensuring fast patient care.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
