@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from './lib/supabaseClient';
+import photo from '/upscalemedia-transformed.png';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Screen =
@@ -414,9 +415,9 @@ function TopNav({
           onClick={() => setScreen("home")}
           className="flex items-center gap-3 group"
         >
-          <div className="w-10 h-10 rounded-lg border-2 border-dashed border-[#2d7dd2] flex items-center justify-center text-[#2d7dd2] text-xs font-bold leading-tight text-center">
-            LOGO
-          </div>
+         <div className="w-24 h-18 flex-shrink-0">
+  <img src={photo} className="w-full h-full object-contain" alt="Share Shifa logo" />
+         </div>
           <div className="leading-tight">
             <div className="font-display font-semibold text-[#1a3a5c] text-base tracking-tight">
               Share Shifa
@@ -569,7 +570,7 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
           </div>
         </div>
         <div className="relative">
-          <div className="rounded-2xl overflow-hidden shadow-lg bg-[#e8f1fb]">
+          <div className="rounded-2xl overflow-hidden shadow-sm bg-[#e8f1fb]">
             <img
               src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=700&h=520&fit=crop&auto=format"
               alt="Doctor in white coat warmly consulting with a patient in a clinic"
@@ -619,6 +620,12 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
                 desc: "The lender certifies equipment serviceability or lab condition integrity before confirming. The patient is redirected or the resource is dispatched — care is expedited.",
                 icon: "✅",
               },
+              {
+                step: "04",
+                title: "Choose Subscription Plan",
+                desc: "Select a monthly or annual network subscription that fits your hospital. Your plan gives your facility access to the capacity-sharing network, resource matching, scheduling, and network coordination tools.",
+                icon: "💳",
+              }
             ].map((item) => (
               <div
                 key={item.step}
@@ -919,6 +926,7 @@ function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
   adminEmail: "",
   adminPhone: "",
   tempPassword: "",
+  billingCycle: "monthly",
 });
 
   const hospitalTypes = [
@@ -979,10 +987,25 @@ const handleFinalSubmit = async () => {
 
 if (submitted) {
   return (
-    <ChoosePlanPage
-      hospitalId={newHospitalId}
-      onPlanChosen={() => setScreen("login")}
-    />
+    <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center">
+      <div className="text-5xl mb-4">✓</div>
+
+      <h2 className="font-display text-2xl font-bold text-[#1a3a5c]">
+        Application Submitted
+      </h2>
+
+      <p className="text-[#6b7a8f] text-sm mt-2">
+        Your hospital has been registered successfully. Our team will review
+        your application and activate your network subscription.
+      </p>
+
+      <button
+        onClick={() => setScreen("login")}
+        className="mt-6 bg-[#1a3a5c] text-white px-6 py-2.5 rounded-lg text-sm font-medium"
+      >
+        Continue to Login
+      </button>
+    </div>
   );
 }
   
@@ -1000,6 +1023,7 @@ if (submitted) {
           [1, "Facility Details"],
           [2, "Departments"],
           [3, "Administrative Contact"],
+          [4, "Choose Plan"],
         ].map(([n, label]) => (
           <div key={n} className="flex items-center gap-2 flex-1">
             <div
@@ -1016,7 +1040,7 @@ if (submitted) {
             >
               {label}
             </span>
-            {Number(n) < 3 && (
+            {Number(n) < 4 && (
               <div className="flex-1 h-px bg-[#d8e3ef] mx-1 hidden sm:block" />
             )}
           </div>
@@ -1186,6 +1210,133 @@ if (submitted) {
           </>
         )}
 
+        {step === 4 && (
+  <>
+    <div>
+      <p className="text-sm text-[#6b7a8f] mb-6">
+        Choose a subscription plan for your hospital. Your plan gives your
+        facility access to the network, resource matching,
+        capacity listings, and booking tools.
+      </p>
+
+      {/* Billing Toggle */}
+      <div className="flex justify-center mb-6">
+        <div className="inline-flex bg-[#f4f7fb] rounded-lg p-1 border border-[#d8e3ef]">
+          <button
+            type="button"
+            onClick={() =>
+              setForm((f) => ({ ...f, billingCycle: "monthly" }))
+            }
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+              form.billingCycle === "monthly"
+                ? "bg-white text-[#1a3a5c] shadow-sm"
+                : "text-[#6b7a8f]"
+            }`}
+          >
+            Monthly
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setForm((f) => ({ ...f, billingCycle: "annual" }))
+            }
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+              form.billingCycle === "annual"
+                ? "bg-white text-[#1a3a5c] shadow-sm"
+                : "text-[#6b7a8f]"
+            }`}
+          >
+            Annual
+          </button>
+        </div>
+      </div>
+
+      {/* Plan Card */}
+      <div className="border-2 border-[#2d7dd2] bg-[#f8fbff] rounded-xl p-6 relative">
+        {form.billingCycle === "annual" && (
+          <div className="absolute top-4 right-4 bg-[#e8f1fb] text-[#2d7dd2] text-xs font-semibold px-2.5 py-1 rounded-full">
+            BEST VALUE
+          </div>
+        )}
+
+        <div className="mb-4">
+
+          <h3 className="font-display text-2xl font-bold text-[#1a3a5c]">
+            Hospital Network Plan
+          </h3>
+
+          <p className="text-sm text-[#6b7a8f] mt-1">
+            Everything your hospital needs to share and access unused
+            healthcare capacity.
+          </p>
+        </div>
+
+        {/* Price */}
+        <div className="mb-6">
+          <span className="text-4xl font-bold text-[#1a3a5c]">
+            {form.billingCycle === "monthly" ? "$299" : "$2,990"}
+          </span>
+
+          <span className="text-sm text-[#6b7a8f] ml-1">
+            {form.billingCycle === "monthly" ? "/ month" : "/ year"}
+          </span>
+
+          {form.billingCycle === "annual" && (
+            <p className="text-xs text-[#2d7dd2] font-medium mt-1">
+              Save $598 compared to monthly billing
+            </p>
+          )}
+        </div>
+
+        {/* Features */}
+        <div className="space-y-3">
+          {[
+            "Access the Capacit-E hospital network",
+            "List available resources and capacity",
+            "Browse capacity at other hospitals",
+            "Smart resource matching",
+            "Booking and allocation tools",
+            "Hospital utilization dashboard",
+            "Network coordination and support",
+          ].map((feature) => (
+            <div
+              key={feature}
+              className="flex items-center gap-2 text-sm text-[#4d6075]"
+            >
+              <span className="text-[#2d7dd2] font-bold">✓</span>
+              {feature}
+            </div>
+          ))}
+        </div>
+
+        {/* Selected Plan */}
+        <div className="mt-6 pt-5 border-t border-[#d8e3ef]">
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-[#6b7a8f]">Billing</span>
+            <span className="font-medium text-[#1a3a5c] capitalize">
+              {form.billingCycle}
+            </span>
+          </div>
+
+          <div className="flex justify-between items-center mt-2">
+            <span className="text-[#6b7a8f]">Subscription</span>
+            <span className="font-medium text-[#1a3a5c]">
+              Hospital Network Plan
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p className="text-xs text-[#8a98a8] mt-4 text-center">
+        Your subscription will begin after your application is approved.
+      </p>
+    </div>
+  </>
+)}
+
+        
+
               {registerError && (
   <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 text-xs text-red-700 mb-3">
     {registerError}
@@ -1203,10 +1354,10 @@ if (submitted) {
           {step > 1 ? "← Back" : "Cancel"}
         </button>
         <button
-        onClick={() => (step < 3 ? setStep(step + 1) : handleFinalSubmit())}
+        onClick={() => (step < 4 ? setStep(step + 1) : handleFinalSubmit())}
         className="bg-[#1a3a5c] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
          >
-                  {step < 3 ? "Continue →" : "Submit Application"}
+                  {step < 4 ? "Continue →" : "Submit Application"}
          </button>
 
       </div>
@@ -1258,8 +1409,10 @@ function LoginPage({
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl border-2 border-dashed border-[#2d7dd2] text-[#2d7dd2] font-bold text-xs mb-4">
-            LOGO
+          <div className="inline-flex items-center justify-center w-14 h-14 ">
+             <img
+    src={photo}
+    />
           </div>
           <h1 className="font-display text-2xl font-bold text-[#1a3a5c]">
             Welcome back
@@ -1677,7 +1830,6 @@ function InventoryPage() {
   const [items, setItems] = useState<ResourceItem[]>(INVENTORY);
   const [showAdd, setShowAdd] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [formError, setFormError] = useState("");
   const [newItem, setNewItem] = useState({
   category: "devices" as ResourceItem["category"],
   name: "",
@@ -1689,54 +1841,10 @@ function InventoryPage() {
   price: "",          // string, not number
 });
 
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadResources = async () => {
-      const { data: savedResources, error } = await supabase
-        .from("resources")
-        .select("id, category, name, quantity, unit, condition, certified, available, last_inspected, price")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        setFormError("Saved resources could not be loaded.");
-        return;
-      }
-
-      if (!cancelled && savedResources && savedResources.length > 0) {
-        setItems(savedResources.map((resource) => ({
-          id: resource.id,
-          category: resource.category as ResourceItem["category"],
-          name: resource.name,
-          quantity: resource.quantity,
-          unit: resource.unit,
-          condition: resource.condition as ResourceItem["condition"],
-          certified: resource.certified,
-          available: resource.available,
-          lastInspected: resource.last_inspected,
-          price: resource.price ?? undefined,
-        })));
-      }
-    };
-
-    loadResources();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const toggleAvailability = (id: string) =>
-    setItems((items) => {
-      const item = items.find((resource) => resource.id === id);
-      if (!item) return items;
-
-      const available = !item.available;
-      supabase.from("resources").update({ available }).eq("id", id).then();
-
-      return items.map((resource) =>
-        resource.id === id ? { ...resource, available } : resource
-      );
-    });
+    setItems((items) =>
+      items.map((i) => (i.id === id ? { ...i, available: !i.available } : i))
+    );
 
   const filtered =
     activeCategory === "all"
@@ -1757,10 +1865,7 @@ function InventoryPage() {
           sub="Manage and certify resources available for inter-hospital allocation"
         />
         <button
-          onClick={() => {
-            setFormError("");
-            setShowAdd(true);
-          }}
+          onClick={() => setShowAdd(true)}
           className="bg-[#1a3a5c] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors whitespace-nowrap self-start"
         >
           + Post Resource
@@ -1824,10 +1929,7 @@ function InventoryPage() {
               <input
                 type="text"
                 value={newItem.name}
-                onChange={(e) => {
-                  setNewItem((n) => ({ ...n, name: e.target.value }));
-                  setFormError("");
-                }}
+                onChange={(e) => setNewItem((n) => ({ ...n, name: e.target.value }))}
                 className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
                 placeholder="e.g. Portable ECG Monitor"
               />
@@ -1856,18 +1958,6 @@ function InventoryPage() {
                 onChange={(e) => setNewItem((n) => ({ ...n, unit: e.target.value }))}
                 className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
                 placeholder="units / sets / assays / personnel"
-              />
-            </div>
-            <div>
-              <label className="text-xs font-medium text-[#1a2533] block mb-1">
-                Price
-              </label>
-              <input
-                type="text"
-                value={newItem.price}
-                onChange={(e) => setNewItem((n) => ({ ...n, price: e.target.value }))}
-                className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
-                placeholder="e.g. $50 per unit"
               />
             </div>
             <div>
@@ -1914,64 +2004,20 @@ function InventoryPage() {
               </label>
             </div>
           </div>
-          {formError && (
-            <div className="mt-4 bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 text-xs text-red-700">
-              {formError}
-            </div>
-          )}
           <div className="flex gap-3 mt-4">
             <button
               onClick={() => {
-                const name = newItem.name.trim();
-                if (!name) {
-                  setFormError("Please enter a resource name before posting.");
-                  return;
-                }
-
-                const saveResource = async () => {
-                  const lastInspected = new Date().toISOString().split("T")[0];
-
-                  const { data: savedResource, error } = await supabase
-                    .from("resources")
-                    .insert({
-                      category: newItem.category,
-                      name,
-                      quantity: newItem.quantity,
-                      unit: newItem.unit,
-                      condition: newItem.condition,
-                      certified: newItem.certified,
-                      available: newItem.available,
-                      price: newItem.price || null,
-                    })
-                    .select("id, category, name, quantity, unit, condition, certified, available, last_inspected, price")
-                    .single();
-
-                  if (error || !savedResource) {
-                    setFormError(error?.message ?? "The resource could not be saved.");
-                    return;
-                  }
-
+                if (newItem.name) {
                   setItems((items) => [
                     {
-                      id: savedResource.id,
-                      category: savedResource.category as ResourceItem["category"],
-                      name: savedResource.name,
-                      quantity: savedResource.quantity,
-                      unit: savedResource.unit,
-                      condition: savedResource.condition as ResourceItem["condition"],
-                      certified: savedResource.certified,
-                      available: savedResource.available,
-                      lastInspected: savedResource.last_inspected,
-                      price: savedResource.price ?? undefined,
+                      id: `r${Date.now()}`,
+                      ...newItem,
+                      lastInspected: new Date().toISOString().split("T")[0],
                     },
                     ...items,
                   ]);
-                  setNewItem((item) => ({ ...item, name: "", price: "" }));
-                  setFormError("");
                   setShowAdd(false);
-                };
-
-                saveResource();
+                }
               }}
               className="bg-[#1a3a5c] text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
             >
@@ -2032,14 +2078,11 @@ function InventoryPage() {
         setItems((items) =>
           items.map((i) => (i.id === item.id ? { ...i, price: newPrice } : i))
         );
-        supabase.from("resources").update({ price: newPrice || null }).eq("id", item.id).then();
       }
     }}
     className="text-xs px-3 py-1 rounded-full font-medium border border-[#d8e3ef] bg-[#f4f7fb] text-[#1a3a5c] hover:border-[#2d7dd2]"
   >
-    {item.price
-      ? `${item.price.trim().startsWith("$") ? "" : "$ "}${item.price}`
-      : "Set rate"} ✎
+    {item.price ? item.price : "Set rate"} ✎
   </button>
             </div>
           </div>
@@ -2215,7 +2258,7 @@ function MarketplacePage() {
               <div className="flex flex-wrap gap-2">
                 {[
                   ["devices", "🩺 Devices"],
-                  ["linen", "🛏️ Linen & Beds"],
+                  ["linen", "🛏️ Beds"],
                   ["lab", "🔬 Lab Services"],
                   ["personnel", "👨‍⚕️ Personnel"],
                 ].map(([cat, label]) => (

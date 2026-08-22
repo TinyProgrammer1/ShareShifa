@@ -44,23 +44,13 @@
 ---
 
 ## 🔄 Interactive Platform Workflow
+<div align="center">
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Patient as Patient / Hospital B
-    participant System as ShareShifa Platform
-    actor HospitalA as Hospital A (Lender)
-    
-    HospitalA->>System: 1. Publishes Idle Window (e.g., MRI #2 Sat 10pm-6am)
-    Patient->>System: 2. Queries Emergency Capacity & Backlog Matching
-    System->>System: 3. Runs Transport Equity & Distance Algorithm
-    System->>HospitalA: 4. Issues Digital Privilege Waiver & HL7 FHIR Transfer
-    HospitalA-->>Patient: 5. Patient Attends Appointment at Hospital A
-    System->>System: 6. Automated Inter-Hospital Shadow Billing ($/hr)
-```
+<div align="center">
+  <img src="Gemini_Generated_Image_czga9yczga9yczga.jpg.jpeg" alt="ShareShifa Platform Workflow" width="100%" />
+</div>
 
----
+</div>
 
 ## ✨ Key Features
 
