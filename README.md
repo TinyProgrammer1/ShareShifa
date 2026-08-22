@@ -46,7 +46,13 @@
 ## 🔄 Interactive Platform Workflow
 <div align="center">
 
+<<<<<<< HEAD
 ![ShareShifa Platform Workflow](./Gemini_Generated_Image_czga9yczga9yczga.jpg)
+=======
+<div align="center">
+  <img src="Gemini_Generated_Image_czga9yczga9yczga.jpg.jpeg" alt="ShareShifa Platform Workflow" width="100%" />
+</div>
+>>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
 
 </div>
 

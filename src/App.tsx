@@ -955,7 +955,10 @@ const removeDept = (d: string) =>
 const handleFinalSubmit = async () => {
   setRegisterError("");
 
+<<<<<<< HEAD
   // 1. Sign up the user
+=======
+>>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email: form.adminEmail,
     password: form.tempPassword,
@@ -966,7 +969,10 @@ const handleFinalSubmit = async () => {
     return;
   }
 
+<<<<<<< HEAD
   // 2. Insert the hospital
+=======
+>>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   const { data: hospitalData, error: insertError } = await supabase
     .from("hospitals")
     .insert({
@@ -983,6 +989,7 @@ const handleFinalSubmit = async () => {
     return;
   }
 
+<<<<<<< HEAD
   // 3. 🔥 NEW: Insert the subscription (billing plan)
   // Fetch the default plan (you have only one, so get the first)
   const { data: planData, error: planError } = await supabase
@@ -1012,6 +1019,8 @@ const handleFinalSubmit = async () => {
   }
 
   // 4. Proceed to success screen
+=======
+>>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   setNewHospitalId(hospitalData.id);
   setSubmitted(true);
 };
