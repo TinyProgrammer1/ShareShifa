@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from './lib/supabaseClient';
+import photo from '/upscalemedia-transformed.png';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Screen =
@@ -414,9 +415,9 @@ function TopNav({
           onClick={() => setScreen("home")}
           className="flex items-center gap-3 group"
         >
-          <div className="w-10 h-10 rounded-lg border-2 border-dashed border-[#2d7dd2] flex items-center justify-center text-[#2d7dd2] text-xs font-bold leading-tight text-center">
-            LOGO
-          </div>
+         <div className="w-24 h-18 flex-shrink-0">
+  <img src={photo} className="w-full h-full object-contain" alt="Share Shifa logo" />
+         </div>
           <div className="leading-tight">
             <div className="font-display font-semibold text-[#1a3a5c] text-base tracking-tight">
               Share Shifa
@@ -569,7 +570,7 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
           </div>
         </div>
         <div className="relative">
-          <div className="rounded-2xl overflow-hidden shadow-lg bg-[#e8f1fb]">
+          <div className="rounded-2xl overflow-hidden shadow-sm bg-[#e8f1fb]">
             <img
               src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=700&h=520&fit=crop&auto=format"
               alt="Doctor in white coat warmly consulting with a patient in a clinic"
@@ -1258,8 +1259,10 @@ function LoginPage({
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl border-2 border-dashed border-[#2d7dd2] text-[#2d7dd2] font-bold text-xs mb-4">
-            LOGO
+          <div className="inline-flex items-center justify-center w-14 h-14 ">
+             <img
+    src={photo}
+    />
           </div>
           <h1 className="font-display text-2xl font-bold text-[#1a3a5c]">
             Welcome back
@@ -2105,7 +2108,7 @@ function MarketplacePage() {
               <div className="flex flex-wrap gap-2">
                 {[
                   ["devices", "🩺 Devices"],
-                  ["linen", "🛏️ Linen & Beds"],
+                  ["linen", "🛏️ Beds"],
                   ["lab", "🔬 Lab Services"],
                   ["personnel", "👨‍⚕️ Personnel"],
                 ].map(([cat, label]) => (
