@@ -1,5 +1,5 @@
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
+import { supabase } from './lib/supabaseClient';
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type Screen =
@@ -7,6 +7,7 @@ type Screen =
   | "partners"
   | "register"
   | "login"
+  | "chooseplan" 
   | "dashboard"
   | "inventory"
   | "marketplace"
@@ -36,6 +37,7 @@ interface ResourceItem {
   certified: boolean;
   available: boolean;
   lastInspected: string;
+  price?: string; 
 }
 
 interface IncomingRequest {
@@ -309,7 +311,51 @@ const statusColor: Record<string, string> = {
 };
 
 // ─── Components ───────────────────────────────────────────────────────────────
+function ChoosePlanPage({ hospitalId, onPlanChosen }: { hospitalId: string; onPlanChosen: () => void }) {
+  const [plans, setPlans] = useState<{ id: string; name: string; price_per_month: number; description: string }[]>([]);
+  const [selecting, setSelecting] = useState<string | null>(null);
 
+  useEffect(() => {
+    supabase.from("subscription_plans").select("*").then(({ data }) => {
+      if (data) setPlans(data);
+    });
+  }, []);
+
+  const choosePlan = async (planId: string) => {
+    setSelecting(planId);
+    await supabase.from("hospital_subscriptions").insert({
+      hospital_id: hospitalId,
+      plan_id: planId,
+      status: "active", // faked — no real payment for the demo
+    });
+    onPlanChosen();
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+      <SectionHeading
+        title="Choose Your Plan"
+        sub="Select a subscription tier to activate your hospital's network access."
+      />
+      <div className="grid sm:grid-cols-3 gap-5">
+        {plans.map((plan) => (
+          <div key={plan.id} className="bg-white rounded-xl border border-[#d8e3ef] p-6 flex flex-col">
+            <h3 className="font-display font-semibold text-[#1a3a5c] text-lg mb-1">{plan.name}</h3>
+            <div className="text-2xl font-bold text-[#1a3a5c] mb-2">${plan.price_per_month}<span className="text-sm font-normal text-[#6b7a8f]">/mo</span></div>
+            <p className="text-xs text-[#6b7a8f] mb-4 flex-1">{plan.description}</p>
+            <button
+              onClick={() => choosePlan(plan.id)}
+              disabled={selecting === plan.id}
+              className="bg-[#1a3a5c] text-white py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors disabled:opacity-50"
+            >
+              {selecting === plan.id ? "Activating…" : "Select Plan"}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 function Badge({
   label,
   className = "",
@@ -373,7 +419,7 @@ function TopNav({
           </div>
           <div className="leading-tight">
             <div className="font-display font-semibold text-[#1a3a5c] text-base tracking-tight">
-              Share Sifa
+              Share Shifa
             </div>
             <div className="text-[10px] text-[#6b7a8f] tracking-wide uppercase">
               Clinical Resource Network
@@ -482,7 +528,7 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
             Advancing Patient Care Through Shared Clinical Resources
           </h1>
           <p className="text-[#6b7a8f] text-base leading-relaxed mb-8 max-w-lg">
-            Share Sifa is a trusted inter-hospital platform enabling accredited
+            Share Shifa is a trusted inter-hospital platform enabling accredited
             partner facilities to allocate unused medical devices, patient
             accommodation units, diagnostic services, and technical personnel —
             so patients reach the right care, faster.
@@ -738,10 +784,10 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
       <footer className="border-t border-[#d8e3ef] py-8 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#6b7a8f]">
           <div className="font-display font-semibold text-[#1a3a5c]">
-            Share Sifa — Clinical Resource Network
+            Share Shifa — Clinical Resource Network
           </div>
           <div>
-            &copy; 2026 Share Sifa. All rights reserved.
+            &copy; 2026 Share Shifa. All rights reserved.
           </div>
         </div>
       </footer>
@@ -764,7 +810,7 @@ function PartnersPage({ setScreen }: { setScreen: (s: Screen) => void }) {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
       <SectionHeading
         title="Partner Hospital Directory"
-        sub="All accredited facilities currently active on the Share Sifa network"
+        sub="All accredited facilities currently active on the Share Shifa network"
       />
       <div className="mb-6 flex flex-col sm:flex-row gap-3">
         <input
@@ -860,17 +906,20 @@ function PartnersPage({ setScreen }: { setScreen: (s: Screen) => void }) {
 function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
   const [step, setStep] = useState(1);
   const [submitted, setSubmitted] = useState(false);
+  const [newHospitalId, setNewHospitalId] = useState("");
+  const [registerError, setRegisterError] = useState("");
   const [form, setForm] = useState({
-    name: "",
-    regNo: "",
-    type: "",
-    address: "",
-    departments: [] as string[],
-    deptInput: "",
-    adminName: "",
-    adminEmail: "",
-    adminPhone: "",
-  });
+  name: "",
+  regNo: "",
+  type: "",
+  address: "",
+  departments: [] as string[],
+  deptInput: "",
+  adminName: "",
+  adminEmail: "",
+  adminPhone: "",
+  tempPassword: "",
+});
 
   const hospitalTypes = [
     "Tertiary Referral Hospital",
@@ -892,32 +941,51 @@ function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
     }
   };
 
-  const removeDept = (d: string) =>
-    setForm((f) => ({ ...f, departments: f.departments.filter((x) => x !== d) }));
+const removeDept = (d: string) =>
+  setForm((f) => ({ ...f, departments: f.departments.filter((x) => x !== d) }));
 
-  if (submitted) {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="bg-white rounded-2xl border border-[#d8e3ef] p-10 max-w-md w-full text-center">
-          <div className="text-5xl mb-4">✅</div>
-          <h2 className="font-display text-2xl font-bold text-[#1a3a5c] mb-2">
-            Application Submitted
-          </h2>
-          <p className="text-[#6b7a8f] text-sm mb-6">
-            Thank you, <strong>{form.name}</strong>. Our clinical network team
-            will review your credentials and contact {form.adminEmail} within 48
-            working hours.
-          </p>
-          <button
-            onClick={() => setScreen("home")}
-            className="text-sm text-[#2d7dd2] hover:underline"
-          >
-            Return to Homepage
-          </button>
-        </div>
-      </div>
-    );
+const handleFinalSubmit = async () => {
+  setRegisterError("");
+
+  const { data: authData, error: authError } = await supabase.auth.signUp({
+    email: form.adminEmail,
+    password: form.tempPassword,
+  });
+
+  if (authError) {
+    setRegisterError(authError.message);
+    return;
   }
+
+  const { data: hospitalData, error: insertError } = await supabase
+    .from("hospitals")
+    .insert({
+      name: form.name,
+      location: form.address,
+      type: form.type,
+      user_id: authData.user?.id,
+    })
+    .select()
+    .single();
+
+  if (insertError) {
+    setRegisterError(insertError.message);
+    return;
+  }
+
+  setNewHospitalId(hospitalData.id);
+  setSubmitted(true);
+};
+
+if (submitted) {
+  return (
+    <ChoosePlanPage
+      hospitalId={newHospitalId}
+      onPlanChosen={() => setScreen("login")}
+    />
+  );
+}
+  
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
@@ -1103,9 +1171,29 @@ function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
                 placeholder="+254 7XX XXX XXX"
               />
             </div>
+            <div>
+  <label className="text-sm font-medium text-[#1a2533] block mb-1">
+    Create a Password
+  </label>
+  <input
+    type="password"
+    value={form.tempPassword}
+    onChange={(e) => setForm((f) => ({ ...f, tempPassword: e.target.value }))}
+    className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-[#2d7dd2]"
+    placeholder="At least 6 characters"
+    />
+  </div>
           </>
         )}
+
+              {registerError && (
+  <div className="bg-red-50 border border-red-200 rounded-lg px-3 py-2.5 text-xs text-red-700 mb-3">
+    {registerError}
+  </div>
+)}
+
       </div>
+  
 
       <div className="flex justify-between mt-5">
         <button
@@ -1115,11 +1203,12 @@ function RegisterPage({ setScreen }: { setScreen: (s: Screen) => void }) {
           {step > 1 ? "← Back" : "Cancel"}
         </button>
         <button
-          onClick={() => (step < 3 ? setStep(step + 1) : setSubmitted(true))}
-          className="bg-[#1a3a5c] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
-        >
-          {step < 3 ? "Continue →" : "Submit Application"}
-        </button>
+        onClick={() => (step < 3 ? setStep(step + 1) : handleFinalSubmit())}
+        className="bg-[#1a3a5c] text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
+         >
+                  {step < 3 ? "Continue →" : "Submit Application"}
+         </button>
+
       </div>
     </div>
   );
@@ -1140,32 +1229,30 @@ function LoginPage({
   const [error, setError] = useState("");
   const [showPw, setShowPw] = useState(false);
 
-  // Demo credentials
-  const DEMO_ACCOUNTS: Record<string, { password: string; name: string }> = {
-    "admin@straphael.org": {
-      password: "Sifa2026!",
-      name: "St. Raphael Medical Centre",
-    },
-    "admin@unitygeneral.org": {
-      password: "Sifa2026!",
-      name: "Unity General Hospital",
-    },
-    "admin@lakeview.org": {
-      password: "Sifa2026!",
-      name: "Lakeview Medical Institute",
-    },
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    const account = DEMO_ACCOUNTS[email.toLowerCase()];
-    if (!account || account.password !== password) {
+
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (authError) {
       setError("Invalid email address or password. Please try again.");
       return;
     }
-    onLogin(account.name);
+
+    const { data: hospital } = await supabase
+      .from("hospitals")
+      .select("name")
+      .eq("user_id", authData.user.id)
+      .single();
+
+    onLogin(hospital?.name ?? "Your Hospital");
   };
+  
+
 
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
@@ -1178,7 +1265,7 @@ function LoginPage({
             Welcome back
           </h1>
           <p className="text-sm text-[#6b7a8f] mt-1">
-            Sign in to your facility's Share Sifa portal
+            Sign in to your facility's Share Shifa portal
           </p>
         </div>
 
@@ -1266,9 +1353,7 @@ function LoginPage({
           </div>
         </div>
 
-        <p className="text-center text-xs text-[#94a3b8] mt-4">
-          Demo: admin@straphael.org / Sifa2026!
-        </p>
+        
       </div>
     </div>
   );
@@ -1350,7 +1435,7 @@ function DailyCheckinModal({
             </div>
           </div>
           <p className="text-xs text-[#6b7a8f] mt-3 bg-[#f4f7fb] rounded-lg p-3">
-            As a Share Sifa partner, your facility must confirm resource availability each day before 09:00. Toggle any resources that are <strong>no longer available today</strong> and add a brief reason if needed. This keeps the network accurate for critical patient care decisions.
+            As a Share Shifa partner, your facility must confirm resource availability each day before 09:00. Toggle any resources that are <strong>no longer available today</strong> and add a brief reason if needed. This keeps the network accurate for critical patient care decisions.
           </p>
         </div>
 
@@ -1593,14 +1678,15 @@ function InventoryPage() {
   const [showAdd, setShowAdd] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [newItem, setNewItem] = useState({
-    category: "devices" as ResourceItem["category"],
-    name: "",
-    quantity: 1,
-    unit: "units",
-    condition: "Serviceable" as ResourceItem["condition"],
-    certified: false,
-    available: true,
-  });
+  category: "devices" as ResourceItem["category"],
+  name: "",
+  quantity: 1,
+  unit: "units",
+  condition: "Serviceable" as ResourceItem["condition"],
+  certified: false,
+  available: true,
+  price: "",          // string, not number
+});
 
   const toggleAvailability = (id: string) =>
     setItems((items) =>
@@ -1832,6 +1918,19 @@ function InventoryPage() {
               >
                 {item.available ? "● Available" : "○ Unavailable"}
               </button>
+              <button
+    onClick={() => {
+      const newPrice = prompt("Update your rate:", item.price ?? "");
+      if (newPrice !== null) {
+        setItems((items) =>
+          items.map((i) => (i.id === item.id ? { ...i, price: newPrice } : i))
+        );
+      }
+    }}
+    className="text-xs px-3 py-1 rounded-full font-medium border border-[#d8e3ef] bg-[#f4f7fb] text-[#1a3a5c] hover:border-[#2d7dd2]"
+  >
+    {item.price ? item.price : "Set rate"} ✎
+  </button>
             </div>
           </div>
         ))}
@@ -2666,12 +2765,30 @@ const PORTAL_SCREENS: Screen[] = [
   "allocations",
 ];
 
-export default function App() {
+ export default function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [loggedIn, setLoggedIn] = useState(false);
   const [hospitalName, setHospitalName] = useState("");
   const [checkinDone, setCheckinDone] = useState(false);
   const [showCheckin, setShowCheckin] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        supabase.from("hospitals").select("name").eq("user_id", session.user.id).single()
+          .then(({ data }) => {
+            setLoggedIn(true);
+            setHospitalName(data?.name ?? "");
+          });
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setLoggedIn(!!session);
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   const handleSetScreen = (s: Screen) => {
     if (PORTAL_SCREENS.includes(s) && !loggedIn) {
@@ -2691,12 +2808,13 @@ export default function App() {
     setScreen("dashboard");
   };
 
-  const handleLogout = () => {
-    setLoggedIn(false);
-    setHospitalName("");
-    setCheckinDone(false);
-    setScreen("home");
-  };
+  const handleLogout = async () => {
+  await supabase.auth.signOut();
+  setLoggedIn(false);
+  setHospitalName("");
+  setCheckinDone(false);
+  setScreen("home");
+};
 
   return (
     <div className="min-h-screen bg-[#f4f7fb]">
