@@ -62,7 +62,12 @@
 
 ## 🗺️ Application Architecture
 
-```
+```markdown
+## 🗺️ Application Architecture
+
 ShareShifa Navigation Flow
 ├── 🏠 Home ("home")                 -> Landing page & system impact metrics
-├── 🤝 Partners ("partners")         -> Onboarding portal
+├── ℹ️ About ("about")               -> Platform mission, subscription plans & 4-step pathway
+├── 🩺 Resources ("resources")       -> Filterable catalog for diagnostics, beds & lab services
+├── 🤝 Partners ("partners")         -> Onboarding portal & verified hospital directory
+└── 📦 Requisitions ("requisitions") -> Incoming resource requests & pre-dispatch certification
