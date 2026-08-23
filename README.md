@@ -8,7 +8,6 @@
 [![React](https://img.shields.io/badge/React-18.x-61DAFB?logo=react&logoColor=black)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Standards](https://img.shields.io/badge/Standard-HL7%20FHIR-firebrick)](https://hl7.org/fhir/)
 
 <p align="center">
   <a href="#-the-problem--solution">Problem & Solution</a> •
