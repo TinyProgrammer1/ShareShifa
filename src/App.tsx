@@ -15,6 +15,22 @@ type Screen =
   | "requests"
   | "allocations";
 
+
+// 1. Missing Interface Definition
+export interface MarketItem {
+  id: string;
+  hospital: string;
+  resource: string;
+  category: string;
+  distance: number; // in miles/km
+  responseTime: string; // e.g., "15 mins" or "1 hour"
+  certified: boolean;
+  staffAvailable: boolean;
+  quantity: number;
+}
+
+
+
 interface PartnerHospital {
   id: string;
   name: string;
@@ -30,7 +46,7 @@ interface PartnerHospital {
 
 interface ResourceItem {
   id: string;
-  category: "devices" | "linen" | "lab" | "personnel";
+  category: "devices" | "linen" | "lab" ;
   name: string;
   quantity: number;
   unit: string;
@@ -66,6 +82,53 @@ interface ActiveAllocation {
 }
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
+// 3. Mock Items Array (Replace with API fetch or props as needed)
+const items: MarketItem[] = [
+  {
+    id: "1",
+    hospital: "Lakeview General",
+    resource: "Ventilator (PCR-Ready)",
+    category: "Respiratory",
+    distance: 4.2,
+    responseTime: "10 mins",
+    certified: true,
+    staffAvailable: true,
+    quantity: 3,
+  },
+  {
+    id: "2",
+    hospital: "St. Jude Medical Center",
+    resource: "ICU Bed",
+    category: "Inpatient",
+    distance: 12.8,
+    responseTime: "45 mins",
+    certified: true,
+    staffAvailable: false,
+    quantity: 12,
+  },
+  {
+    id: "3",
+    hospital: "Metro Health Hub",
+    resource: "Dialysis Unit",
+    category: "Renal",
+    distance: 8.5,
+    responseTime: "20 mins",
+    certified: true,
+    staffAvailable: true,
+    quantity: 2,
+  },
+  {
+    id: "4",
+    hospital: "Northside Community Hospital",
+    resource: "Portable X-Ray Machine",
+    category: "Imaging",
+    distance: 18.1,
+    responseTime: "30 mins",
+    certified: false,
+    staffAvailable: true,
+    quantity: 5,
+  },
+];
 
 const PARTNER_HOSPITALS: PartnerHospital[] = [
   {
@@ -197,17 +260,6 @@ const INVENTORY: ResourceItem[] = [
     available: false,
     lastInspected: "2026-08-18",
   },
-  {
-    id: "r7",
-    category: "personnel",
-    name: "Certified ICU Nurse (Perioperative)",
-    quantity: 1,
-    unit: "personnel",
-    condition: "Serviceable",
-    certified: true,
-    available: true,
-    lastInspected: "2026-08-22",
-  },
 ];
 
 const INCOMING_REQUESTS: IncomingRequest[] = [
@@ -285,17 +337,15 @@ const ACTIVE_ALLOCATIONS: ActiveAllocation[] = [
 // ─── Utility ──────────────────────────────────────────────────────────────────
 
 const categoryLabel: Record<string, string> = {
-  devices: "Medical Devices & Surgical Instruments",
-  linen: "Patient Linen & Accommodation Units",
-  lab: "Diagnostics & Laboratory Services",
-  personnel: "Technical Personnel Deployment",
+  devices: "TAKE-HOME Diagnostics",
+  linen: "Patient beds",
+  lab: "Lab services & imaging",
 };
 
 const categoryIcon: Record<string, string> = {
   devices: "🩺",
   linen: "🛏️",
   lab: "🔬",
-  personnel: "👨‍⚕️",
 };
 
 const urgencyColor: Record<string, string> = {
@@ -531,7 +581,7 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
           <p className="text-[#6b7a8f] text-base leading-relaxed mb-8 max-w-lg">
             Share Shifa is a trusted inter-hospital platform enabling accredited
             partner facilities to allocate unused medical devices, patient
-            accommodation units, diagnostic services, and technical personnel —
+            accommodation units, diagnostic services,
             so patients reach the right care, faster.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -600,7 +650,7 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
               A streamlined pathway from resource availability to patient care.
             </p>
           </div>
-          <div className="grid sm:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-4 gap-6">
             {[
               {
                 step: "01",
@@ -610,21 +660,23 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
               },
               {
                 step: "02",
-                title: "List or Browse Resources",
-                desc: "Lender hospitals log available clinical assets — devices, accommodation units, diagnostic capacity, or technical personnel. Borrowing hospitals filter by proximity, category, and urgency.",
-                icon: "📋",
-              },
-              {
-                step: "03",
-                title: "Confirm, Allocate & Care",
-                desc: "The lender certifies equipment serviceability or lab condition integrity before confirming. The patient is redirected or the resource is dispatched — care is expedited.",
-                icon: "✅",
-              },
-              {
-                step: "04",
                 title: "Choose Subscription Plan",
                 desc: "Select a monthly or annual network subscription that fits your hospital. Your plan gives your facility access to the capacity-sharing network, resource matching, scheduling, and network coordination tools.",
                 icon: "💳",
+                
+              },
+              {
+                step: "03",
+                title: "List or Browse Resources",
+                desc: "Lender hospitals log available clinical assets — devices, accommodation units,or diagnostic capacity. Borrowing hospitals filter by proximity, category, and urgency.",
+                icon: "📋",
+                
+              },
+              {
+                step: "04",
+                title: "Confirm, Allocate & Care",
+                desc: "The lender certifies equipment serviceability or lab condition integrity before confirming. The patient is redirected or the resource is dispatched — care is expedited.",
+                icon: "✅",
               }
             ].map((item) => (
               <div
@@ -655,10 +707,10 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
               Resource Categories
             </h2>
             <p className="mt-2 text-[#6b7a8f]">
-              Four pillars of inter-hospital clinical support
+              Three pillars of inter-hospital clinical support
             </p>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-3 lg:grid-cols-3 gap-5">
             {[
               {
                 cat: "devices",
@@ -674,11 +726,6 @@ function HomePage({ setScreen }: { setScreen: (s: Screen) => void }) {
                 cat: "lab",
                 count: "71 items",
                 desc: "CBC panels, blood culture processing, PCR assays, urinalysis, specimen slots",
-              },
-              {
-                cat: "personnel",
-                count: "4 roles",
-                desc: "ICU nurses, radiographers, lab technologists, biomedical engineers",
               },
             ].map((item) => (
               <div
@@ -1593,7 +1640,7 @@ function DailyCheckinModal({
         </div>
 
         <div className="p-6 space-y-3">
-          {(["devices", "linen", "lab", "personnel"] as const).map((cat) => {
+          {(["devices", "linen", "lab"] as const).map((cat) => {
             const catItems = items.filter((i) => i.category === cat);
             if (catItems.length === 0) return null;
             return (
@@ -1730,7 +1777,7 @@ function DashboardPage({
                 {
                   icon: "➕",
                   title: "Post a Resource",
-                  desc: "Add medical devices, beds, lab capacity, or personnel to your available inventory",
+                  desc: "Add medical devices, beds, or lab capacity, to your available inventory",
                   action: () => setScreen("inventory"),
                   cta: "Manage Inventory",
                 },
@@ -1919,10 +1966,9 @@ function InventoryPage() {
       <div className="flex gap-2 mb-5 flex-wrap">
         {[
           ["all", "All Resources"],
-          ["devices", "Medical Devices"],
-          ["linen", "Linen & Beds"],
-          ["lab", "Lab Services"],
-          ["personnel", "Personnel"],
+          ["devices", "TAKE-HOME Diagnostics"],
+          ["linen", "Patient beds"],
+          ["lab", "Lab services & imaging"],
         ].map(([val, label]) => (
           <button
             key={val}
@@ -1962,7 +2008,6 @@ function InventoryPage() {
                 <option value="devices">Medical Devices & Surgical Instruments</option>
                 <option value="linen">Patient Linen & Accommodation Units</option>
                 <option value="lab">Diagnostics & Laboratory Services</option>
-                <option value="personnel">Technical Personnel Deployment</option>
               </select>
             </div>
             <div>
@@ -2000,7 +2045,7 @@ function InventoryPage() {
                 value={newItem.unit}
                 onChange={(e) => setNewItem((n) => ({ ...n, unit: e.target.value }))}
                 className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
-                placeholder="units / sets / assays / personnel"
+                placeholder="units / sets / assays"
               />
             </div>
             <div>
@@ -2184,136 +2229,59 @@ function InventoryPage() {
 
 // ─── Marketplace ──────────────────────────────────────────────────────────────
 
-function MarketplacePage() {
+export function MarketplacePage() {
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCats, setSelectedCats] = useState<string[]>([]);
   const [maxDistance, setMaxDistance] = useState(20);
   const [certifiedOnly, setCertifiedOnly] = useState(false);
   const [staffIncluded, setStaffIncluded] = useState(false);
-  const [sortBy, setSortBy] = useState("distance");
+  const [sortBy, setSortBy] = useState("optimal");
   const [requested, setRequested] = useState<string[]>([]);
 
-  interface MarketItem {
-    id: string;
-    hospital: string;
-    location: string;
-    distance: number;
-    responseTime: string;
-    category: string;
-    resource: string;
-    quantity: number;
-    unit: string;
-    certified: boolean;
-    staffAvailable: boolean;
-    urgencyCapability: string[];
-  }
-
-  const items: MarketItem[] = [
-    {
-      id: "m1",
-      hospital: "Lakeview Medical Institute",
-      location: "Gigiri",
-      distance: 8.1,
-      responseTime: "< 3 hrs",
-      category: "lab",
-      resource: "PCR Assay — Respiratory Panel",
-      quantity: 100,
-      unit: "assays",
-      certified: true,
-      staffAvailable: true,
-      urgencyCapability: ["Routine", "Urgent"],
-    },
-    {
-      id: "m2",
-      hospital: "St. Raphael Medical Centre",
-      location: "Westlands",
-      distance: 3.2,
-      responseTime: "< 2 hrs",
-      category: "devices",
-      resource: "Patient Monitor — 5-Parameter Bedside",
-      quantity: 3,
-      unit: "units",
-      certified: true,
-      staffAvailable: false,
-      urgencyCapability: ["Routine", "Urgent", "Critical"],
-    },
-    {
-      id: "m3",
-      hospital: "Unity General Hospital",
-      location: "Kilimani",
-      distance: 6.7,
-      responseTime: "< 4 hrs",
-      category: "linen",
-      resource: "Hospital Bed with Adjustable Frame",
-      quantity: 5,
-      unit: "beds",
-      certified: false,
-      staffAvailable: false,
-      urgencyCapability: ["Routine"],
-    },
-    {
-      id: "m4",
-      hospital: "Lakeview Medical Institute",
-      location: "Gigiri",
-      distance: 8.1,
-      responseTime: "< 3 hrs",
-      category: "personnel",
-      resource: "Certified Radiographer",
-      quantity: 1,
-      unit: "personnel",
-      certified: true,
-      staffAvailable: true,
-      urgencyCapability: ["Routine", "Urgent"],
-    },
-    {
-      id: "m5",
-      hospital: "Crescent Specialist Hospital",
-      location: "Karen",
-      distance: 12.4,
-      responseTime: "< 6 hrs",
-      category: "devices",
-      resource: "Portable Ultrasound Unit",
-      quantity: 1,
-      unit: "unit",
-      certified: true,
-      staffAvailable: true,
-      urgencyCapability: ["Routine", "Urgent"],
-    },
-    {
-      id: "m6",
-      hospital: "Unity General Hospital",
-      location: "Kilimani",
-      distance: 6.7,
-      responseTime: "< 4 hrs",
-      category: "lab",
-      resource: "Urinalysis — Full Dipstick & Microscopy",
-      quantity: 80,
-      unit: "assays",
-      certified: true,
-      staffAvailable: false,
-      urgencyCapability: ["Routine", "Urgent", "Critical"],
-    },
-  ];
-
-  let filtered = items.filter((i) => {
-    if (i.distance > maxDistance) return false;
-    if (certifiedOnly && !i.certified) return false;
-    if (staffIncluded && !i.staffAvailable) return false;
-    if (selectedCats.length > 0 && !selectedCats.includes(i.category))
-      return false;
-    return true;
-  });
-
-  filtered = [...filtered].sort((a, b) => {
-    if (sortBy === "distance") return a.distance - b.distance;
-    if (sortBy === "response")
-      return a.responseTime.localeCompare(b.responseTime);
-    return 0;
-  });
-
-  const toggleCat = (cat: string) =>
+  // Category Toggle Handler
+  const toggleCategory = (cat: string) => {
     setSelectedCats((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
     );
+  };
+
+  // 1. Text & Multi-attribute Filter Strategy
+  let filtered = items.filter((i) => {
+    if (
+      searchQuery &&
+      !i.hospital.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !i.resource.toLowerCase().includes(searchQuery.toLowerCase())
+    ) {
+      return false;
+    }
+    if (i.distance > maxDistance) return false;
+    if (certifiedOnly && !i.certified) return false;
+    if (staffIncluded && !i.staffAvailable) return false;
+    if (selectedCats.length > 0 && !selectedCats.includes(i.category)) return false;
+    return true;
+  });
+
+  // 2. Combinatorial Optimization Score Helper
+  const calculateScore = (item: MarketItem) => {
+    const parsedTime = parseInt(item.responseTime.replace(/[^0-9]/g, "")) || 5;
+    // Normalize weights (Distance 40%, Response 30%, Quantity 15%, Certifications 15%)
+    const distScore = Math.max(0, 100 - item.distance * 2);
+    const timeScore = Math.max(0, 100 - parsedTime * 15);
+    const certScore = (item.certified ? 50 : 0) + (item.staffAvailable ? 50 : 0);
+    const qtyScore = Math.min(100, item.quantity * 2);
+
+    return distScore * 0.40 + timeScore * 0.30 + certScore * 0.15 + qtyScore * 0.15;
+  };
+
+  // 3. Multi-objective Sorting
+  filtered = [...filtered].sort((a, b) => {
+    if (sortBy === "optimal") return calculateScore(b) - calculateScore(a);
+    if (sortBy === "distance") return a.distance - b.distance;
+    if (sortBy === "response") return a.responseTime.localeCompare(b.responseTime);
+    return 0;
+  });
+
+  const categories = ["Respiratory", "Inpatient", "Renal", "Imaging"];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
@@ -2321,171 +2289,193 @@ function MarketplacePage() {
         title="Browse Available Resources"
         sub="Search and requisition clinical assets from partner hospitals near you"
       />
+
+      {/* Search Input Bar */}
+      <div className="mb-6">
+        <input
+          type="text"
+          placeholder="🔍 Search hospital name or resource (e.g., Lakeview, PCR, Bed)..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full bg-white border border-[#d8e3ef] rounded-xl px-4 py-3 text-sm text-[#1a2533] focus:outline-none focus:border-[#2d7dd2] shadow-sm"
+        />
+      </div>
+
       <div className="flex flex-col lg:flex-row gap-6">
-        {/* Filters sidebar */}
+        {/* Sidebar Controls */}
         <aside className="lg:w-64 flex-shrink-0">
           <div className="bg-white rounded-xl border border-[#d8e3ef] p-5 space-y-5">
-            <div>
-              <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider mb-3">
-                Max Distance
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={50}
-                value={maxDistance}
-                onChange={(e) => setMaxDistance(Number(e.target.value))}
-                className="w-full accent-[#1a3a5c]"
-              />
-              <div className="text-sm font-medium text-[#1a3a5c] mt-1">
-                Within {maxDistance} km
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider mb-3">
-                Resource Category
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  ["devices", "🩺 Devices"],
-                  ["linen", "🛏️ Beds"],
-                  ["lab", "🔬 Lab Services"],
-                  ["personnel", "👨‍⚕️ Personnel"],
-                ].map(([cat, label]) => (
-                  <button
-                    key={cat}
-                    onClick={() => toggleCat(cat)}
-                    className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${
-                      selectedCats.includes(cat)
-                        ? "bg-[#1a3a5c] text-white border-[#1a3a5c]"
-                        : "border-[#d8e3ef] text-[#6b7a8f] hover:border-[#2d7dd2]"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider">
-                Filters
-              </div>
-              <label className="flex items-center justify-between cursor-pointer">
-                <span className="text-sm text-[#1a2533]">Certified Only</span>
-                <button
-                  onClick={() => setCertifiedOnly(!certifiedOnly)}
-                  className={`w-10 h-5 rounded-full transition-colors relative ${certifiedOnly ? "bg-[#1a3a5c]" : "bg-[#d8e3ef]"}`}
-                >
-                  <span
-                    className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${certifiedOnly ? "left-5" : "left-0.5"}`}
-                  />
-                </button>
-              </label>
-              <label className="flex items-center justify-between cursor-pointer">
-                <span className="text-sm text-[#1a2533]">Staff Available</span>
-                <button
-                  onClick={() => setStaffIncluded(!staffIncluded)}
-                  className={`w-10 h-5 rounded-full transition-colors relative ${staffIncluded ? "bg-[#1a3a5c]" : "bg-[#d8e3ef]"}`}
-                >
-                  <span
-                    className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${staffIncluded ? "left-5" : "left-0.5"}`}
-                  />
-                </button>
-              </label>
-            </div>
+            {/* Sorting Option */}
             <div>
               <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider mb-2">
-                Sort By
+                Sort & Optimize By
               </div>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#2d7dd2]"
               >
+                <option value="optimal">⚡ Best Match (Combinatorial Score)</option>
                 <option value="distance">Nearest First</option>
                 <option value="response">Fastest Response</option>
               </select>
             </div>
+
+            {/* Distance Slider */}
+            <div className="pt-3 border-t border-[#d8e3ef]">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider">
+                  Max Distance
+                </span>
+                <span className="text-xs font-medium text-[#1a2533]">
+                  {maxDistance} km
+                </span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="50"
+                value={maxDistance}
+                onChange={(e) => setMaxDistance(Number(e.target.value))}
+                className="w-full accent-[#2d7dd2]"
+              />
+            </div>
+
+            {/* Category Filters */}
+            <div className="pt-3 border-t border-[#d8e3ef] space-y-2">
+              <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider mb-2">
+                Categories
+              </div>
+              {categories.map((cat) => (
+                <label
+                  key={cat}
+                  className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer"
+                >
+                  <input
+                    type="checkbox"
+                    checked={selectedCats.includes(cat)}
+                    onChange={() => toggleCategory(cat)}
+                    className="rounded border-[#d8e3ef] text-[#2d7dd2]"
+                  />
+                  {cat}
+                </label>
+              ))}
+            </div>
+
+            {/* Requirement Checkboxes */}
+            <div className="space-y-3 pt-3 border-t border-[#d8e3ef]">
+              <div className="text-xs font-semibold text-[#6b7a8f] uppercase tracking-wider">
+                Requirements
+              </div>
+              <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={certifiedOnly}
+                  onChange={(e) => setCertifiedOnly(e.target.checked)}
+                  className="rounded border-[#d8e3ef] text-[#2d7dd2]"
+                />
+                Certified Equipment Only
+              </label>
+              <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={staffIncluded}
+                  onChange={(e) => setStaffIncluded(e.target.checked)}
+                  className="rounded border-[#d8e3ef] text-[#2d7dd2]"
+                />
+                Staff Available
+              </label>
+            </div>
           </div>
         </aside>
 
-        {/* Results */}
-        <div className="flex-1 space-y-3">
-          <div className="text-sm text-[#6b7a8f]">
-            {filtered.length} result{filtered.length !== 1 ? "s" : ""} found
-          </div>
-          {filtered.length === 0 && (
-            <div className="bg-white rounded-xl border border-[#d8e3ef] p-10 text-center text-[#6b7a8f] text-sm">
-              No resources match your current filters.
+        {/* Results Main Section */}
+        <main className="flex-1">
+          {filtered.length === 0 ? (
+            <div className="bg-white p-8 rounded-xl border border-[#d8e3ef] text-center text-[#6b7a8f]">
+              No resources found matching your active filters.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filtered.map((item) => (
+                <div
+                  key={item.id}
+                  className="bg-white p-5 rounded-xl border border-[#d8e3ef] shadow-sm flex flex-col justify-between hover:border-[#2d7dd2] transition-colors"
+                >
+                  <div>
+                    <div className="flex justify-between items-start gap-2">
+                      <h3 className="font-semibold text-[#1a2533] text-lg">
+                        {item.resource}
+                      </h3>
+                      {item.certified && (
+                        <span className="bg-emerald-50 text-emerald-700 text-xs px-2 py-0.5 rounded border border-emerald-200 flex-shrink-0">
+                          Certified
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-[#6b7a8f]">{item.hospital}</p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-[#6b7a8f]">
+                      <div>
+                        📍 Distance:{" "}
+                        <span className="font-medium text-[#1a2533]">
+                          {item.distance} km
+                        </span>
+                      </div>
+                      <div>
+                        ⏱ Response:{" "}
+                        <span className="font-medium text-[#1a2533]">
+                          {item.responseTime}
+                        </span>
+                      </div>
+                      <div>
+                        📦 Available:{" "}
+                        <span className="font-medium text-[#1a2533]">
+                          {item.quantity} units
+                        </span>
+                      </div>
+                      <div>
+                        👨‍⚕️ Staffing:{" "}
+                        <span className="font-medium text-[#1a2533]">
+                          {item.staffAvailable ? "Yes" : "No"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      setRequested((prev) =>
+                        prev.includes(item.id)
+                          ? prev.filter((id) => id !== item.id)
+                          : [...prev, item.id]
+                      )
+                    }
+                    className={`mt-5 w-full py-2.5 px-4 rounded-lg text-sm font-medium transition-colors ${
+                      requested.includes(item.id)
+                        ? "bg-slate-100 text-slate-600 border border-slate-200"
+                        : "bg-[#2d7dd2] text-white hover:bg-[#1a5bb8]"
+                    }`}
+                  >
+                    {requested.includes(item.id)
+                      ? "✓ Requisitioned"
+                      : "Requisition Asset"}
+                  </button>
+                </div>
+              ))}
             </div>
           )}
-          {filtered.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-xl border border-[#d8e3ef] p-4 flex flex-col sm:flex-row sm:items-center gap-4"
-            >
-              <div className="text-2xl">{categoryIcon[item.category]}</div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm text-[#1a2533]">
-                  {item.resource}
-                </div>
-                <div className="text-xs text-[#6b7a8f] mt-0.5">
-                  {item.hospital} · {item.location}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  <Badge
-                    label={`📍 ${item.distance} km`}
-                    className="bg-[#f4f7fb] text-[#6b7a8f]"
-                  />
-                  <Badge
-                    label={`⏱ ${item.responseTime}`}
-                    className="bg-[#f4f7fb] text-[#6b7a8f]"
-                  />
-                  <Badge
-                    label={`${item.quantity} ${item.unit}`}
-                    className="bg-[#e8f1fb] text-[#2d7dd2]"
-                  />
-                  {item.certified && (
-                    <Badge
-                      label="✓ Certified"
-                      className="bg-[#e6f4f1] text-[#1a7c6e]"
-                    />
-                  )}
-                  {item.staffAvailable && (
-                    <Badge
-                      label="👨‍⚕️ Staff Available"
-                      className="bg-purple-50 text-purple-700"
-                    />
-                  )}
-                </div>
-              </div>
-              <button
-                onClick={() =>
-                  setRequested((r) =>
-                    r.includes(item.id)
-                      ? r.filter((x) => x !== item.id)
-                      : [...r, item.id]
-                  )
-                }
-                className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  requested.includes(item.id)
-                    ? "bg-[#e6f4f1] text-[#1a7c6e] border border-[#1a7c6e]"
-                    : "bg-[#1a3a5c] text-white hover:bg-[#234872]"
-                }`}
-              >
-                {requested.includes(item.id) ? "✓ Requested" : "Request"}
-              </button>
-            </div>
-          ))}
-        </div>
+        </main>
       </div>
     </div>
   );
 }
 
+
+
 // ─── Incoming Requests ────────────────────────────────────────────────────────
 
-function RequestsPage() {
+export function RequestsPage() {
   const [requests, setRequests] = useState<IncomingRequest[]>(INCOMING_REQUESTS);
   const [certifyingId, setCertifyingId] = useState<string | null>(null);
   const [cert, setCert] = useState({
@@ -2504,11 +2494,15 @@ function RequestsPage() {
 
   const handleDecision = (id: string, decision: "Accepted" | "Declined") => {
     if (decision === "Accepted") {
+      const reqToCert = requests.find((r) => r.id === id);
       setCertifyingId(id);
+      // Initialize staffDispatch based on staffRequired from the request
+      setCert((prev) => ({
+        ...prev,
+        staffDispatch: reqToCert ? reqToCert.staffRequired : false,
+      }));
       setRequests((r) =>
-        r.map((req) =>
-          req.id === id ? { ...req, status: "Certifying" } : req
-        )
+        r.map((req) => (req.id === id ? { ...req, status: "Certifying" } : req))
       );
     } else {
       setRequests((r) =>
@@ -2526,42 +2520,65 @@ function RequestsPage() {
     setCertifyingId(null);
   };
 
-  const isLabRequest = certifyingRequest?.resource
-    .toLowerCase()
-    .includes("blood") ||
+  // Helper to identify Lab/Specimen/Sample items (Dispatchable)
+  const isLabRequest =
+    certifyingRequest?.resource.toLowerCase().includes("blood") ||
     certifyingRequest?.resource.toLowerCase().includes("cbc") ||
     certifyingRequest?.resource.toLowerCase().includes("panel") ||
-    certifyingRequest?.resource.toLowerCase().includes("assay");
+    certifyingRequest?.resource.toLowerCase().includes("assay") ||
+    certifyingRequest?.resource.toLowerCase().includes("sample") ||
+    certifyingRequest?.resource.toLowerCase().includes("specimen");
+
+  // Helper to identify Take-Home / Portable items (Dispatchable)
+  const isTakeHomeDevice =
+    certifyingRequest?.resource.toLowerCase().includes("take home") ||
+    certifyingRequest?.resource.toLowerCase().includes("take-home") ||
+    certifyingRequest?.resource.toLowerCase().includes("portable monitor") ||
+    certifyingRequest?.resource.toLowerCase().includes("pulse oximeter") ||
+    certifyingRequest?.resource.toLowerCase().includes("kit");
+
+  // True if physical item can leave facility; False if patient must come on-site
+  const isDispatchableItem = isLabRequest || isTakeHomeDevice;
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
       <SectionHeading
         title="Incoming Resource Requisitions"
-        sub="Review and respond to resource requests from partner hospitals. Accepted requests require a pre-dispatch condition assessment."
+        sub="Review and respond to resource requests from partner hospitals. Accepted requests require a pre-dispatch or on-site capability assessment."
       />
 
       {certifyingId && certifyingRequest && (
-        <div className="bg-white rounded-xl border border-[#2d7dd2] p-6 mb-6">
-          <h3 className="font-display font-semibold text-[#1a3a5c] text-lg mb-1">
-            Pre-Dispatch Condition Assessment
-          </h3>
+        <div className="bg-white rounded-xl border border-[#2d7dd2] p-6 mb-6 shadow-sm">
+          <div className="flex items-center justify-between mb-1">
+            <h3 className="font-display font-semibold text-[#1a3a5c] text-lg">
+              {isDispatchableItem
+                ? "Pre-Dispatch Condition Assessment"
+                : "On-Site Service & Admission Assessment"}
+            </h3>
+            <span
+              className={`text-xs font-medium px-2.5 py-1 rounded ${
+                isDispatchableItem
+                  ? "bg-amber-50 text-amber-700 border border-amber-200"
+                  : "bg-purple-50 text-purple-700 border border-purple-200"
+              }`}
+            >
+              {isDispatchableItem ? "Dispatchable Asset" : "Stationary On-Site Asset"}
+            </span>
+          </div>
+
           <p className="text-sm text-[#6b7a8f] mb-5">
-            Complete the serviceability assessment before confirming allocation
-            of{" "}
-            <strong className="text-[#1a2533]">
-              {certifyingRequest.resource}
-            </strong>{" "}
-            to {certifyingRequest.requestingHospital}.
+            {isDispatchableItem
+              ? `Complete serviceability and packaging verification before confirming off-site dispatch of ${certifyingRequest.resource} to ${certifyingRequest.requestingHospital}.`
+              : `Verify unit capacity and operator availability for ${certifyingRequest.resource}. Equipment remains on-site; incoming patient transfer required from ${certifyingRequest.requestingHospital}.`}
           </p>
 
-          {isLabRequest ? (
-            // Lab-specific certification
+          {/* PATH 1: Lab Diagnostic / Blood / Specimen Samples (Dispatchable) */}
+          {isLabRequest && (
             <div className="space-y-4">
               <div className="bg-[#f4f7fb] rounded-lg p-3 text-xs text-[#6b7a8f] border-l-4 border-[#2d7dd2]">
                 <strong className="text-[#1a3a5c]">BRIO Protocol Notice:</strong>{" "}
-                Laboratory diagnostic services are subject to Biorepository
-                Integrity & Operational (BRIO) standards. Complete all fields
-                below before confirming specimen processing capacity.
+                Laboratory samples and blood products are cleared for transport under 
+                Biorepository Integrity & Operational (BRIO) cold-chain and packaging standards.
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -2632,24 +2649,12 @@ function RequestsPage() {
                   />
                   Chain of custody documentation complete
                 </label>
-                <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={cert.staffDispatch}
-                    onChange={(e) =>
-                      setCert((c) => ({
-                        ...c,
-                        staffDispatch: e.target.checked,
-                      }))
-                    }
-                    className="accent-[#1a3a5c]"
-                  />
-                  Deploy our lab technologist with sample (recommended)
-                </label>
               </div>
             </div>
-          ) : (
-            // Device/equipment certification
+          )}
+
+          {/* PATH 2: Take-Home Portable Medical Devices (Dispatchable) */}
+          {isTakeHomeDevice && !isLabRequest && (
             <div className="space-y-4">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -2667,20 +2672,14 @@ function RequestsPage() {
                     className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#2d7dd2]"
                   >
                     <option value="">Select status…</option>
-                    <option>
-                      Fully serviceable — no defects noted
-                    </option>
-                    <option>
-                      Serviceable with minor cosmetic wear
-                    </option>
-                    <option>
-                      Requires review before dispatch
-                    </option>
+                    <option>Fully serviceable — no defects noted</option>
+                    <option>Serviceable with minor cosmetic wear</option>
+                    <option>Requires review before dispatch</option>
                   </select>
                 </div>
                 <div>
                   <label className="text-xs font-medium text-[#1a2533] block mb-1">
-                    Last Calibration / PPM Date
+                    Last Calibration / Maintenance Date
                   </label>
                   <input
                     type="date"
@@ -2695,7 +2694,70 @@ function RequestsPage() {
                   />
                 </div>
               </div>
-              <div className="flex flex-wrap gap-5">
+              <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cert.biomedSigned}
+                  onChange={(e) =>
+                    setCert((c) => ({
+                      ...c,
+                      biomedSigned: e.target.checked,
+                    }))
+                  }
+                  className="accent-[#1a3a5c]"
+                />
+                Biomedical engineer dispatch clearance obtained
+              </label>
+            </div>
+          )}
+
+          {/* PATH 3: Stationary Heavy Machinery, Ventilators & ICU Beds (On-Site Service Only) */}
+          {!isDispatchableItem && (
+            <div className="space-y-4">
+              <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-xs text-purple-900">
+                <strong>Facility Policy Restriction:</strong> Major medical equipment and hospital beds remain on site. Confirming allocation reserves on-site capacity to treat or admit incoming patients from <strong>{certifyingRequest.requestingHospital}</strong>.
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-medium text-[#1a2533] block mb-1">
+                    Equipment & Unit Serviceability
+                  </label>
+                  <select
+                    value={cert.deviceCondition}
+                    onChange={(e) =>
+                      setCert((c) => ({
+                        ...c,
+                        deviceCondition: e.target.value,
+                      }))
+                    }
+                    className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-[#2d7dd2]"
+                  >
+                    <option value="">Select readiness status…</option>
+                    <option>Fully operational & bed/unit prepped</option>
+                    <option>Operational — awaiting bed clearance</option>
+                    <option>In maintenance — unavailable for admission</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-[#1a2533] block mb-1">
+                    Last Preventive Maintenance Date
+                  </label>
+                  <input
+                    type="date"
+                    value={cert.lastCalibration}
+                    onChange={(e) =>
+                      setCert((c) => ({
+                        ...c,
+                        lastCalibration: e.target.value,
+                      }))
+                    }
+                    className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-3">
                 <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
                   <input
                     type="checkbox"
@@ -2708,8 +2770,9 @@ function RequestsPage() {
                     }
                     className="accent-[#1a3a5c]"
                   />
-                  Biomedical engineer sign-off obtained
+                  Biomedical engineer on-site sign-off obtained
                 </label>
+
                 <label className="flex items-center gap-2 text-sm text-[#1a2533] cursor-pointer">
                   <input
                     type="checkbox"
@@ -2722,12 +2785,22 @@ function RequestsPage() {
                     }
                     className="accent-[#1a3a5c]"
                   />
-                  Deploy our technical personnel to operate device
+                  Operator / clinical staff will be available to provide service
                 </label>
               </div>
+
+              {cert.staffDispatch && (
+                <div className="bg-purple-100 border border-purple-300 rounded-lg p-3 text-xs text-purple-900">
+                  <strong>On-Site Service Capability Confirmed.</strong> Your facility’s clinical staff 
+                  and equipment will remain on-site to admit or treat the incoming patient from{" "}
+                  {certifyingRequest.requestingHospital}. Please ensure your clinical lead verifies 
+                  unit/bed availability for this service before confirming.
+                </div>
+              )}
             </div>
           )}
 
+          {/* Notes Input */}
           <div className="mt-4">
             <label className="text-xs font-medium text-[#1a2533] block mb-1">
               Additional Notes (optional)
@@ -2737,26 +2810,23 @@ function RequestsPage() {
               onChange={(e) => setCert((c) => ({ ...c, notes: e.target.value }))}
               className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2] resize-none"
               rows={2}
-              placeholder="Any relevant conditions, restrictions, or handling instructions…"
+              placeholder={
+                isDispatchableItem
+                  ? "Specify sample temperature, packaging, or courier handoff requirements…"
+                  : "Specify patient transfer protocol, arrival timeframe, or clinical handover details…"
+              }
             />
           </div>
 
-          {cert.staffDispatch && (
-            <div className="mt-3 bg-purple-50 border border-purple-200 rounded-lg p-3 text-xs text-purple-800">
-              <strong>Technical Personnel Deployment selected.</strong> Your
-              staff member will accompany the resource to{" "}
-              {certifyingRequest.requestingHospital}. Please ensure the
-              personnel assignment is confirmed with your HR / clinical lead
-              before submitting.
-            </div>
-          )}
-
+          {/* Action Buttons */}
           <div className="flex gap-3 mt-5">
             <button
               onClick={submitCertification}
               className="bg-[#1a7c6e] text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-[#14605b] transition-colors"
             >
-              Confirm & Certify Allocation
+              {isDispatchableItem
+                ? "Confirm & Certify Allocation"
+                : "Confirm On-Site Service & Admission"}
             </button>
             <button
               onClick={() => {
@@ -2777,6 +2847,7 @@ function RequestsPage() {
         </div>
       )}
 
+      {/* Requests List */}
       <div className="space-y-4">
         {requests.map((req) => (
           <div
@@ -2810,6 +2881,12 @@ function RequestsPage() {
                             : "bg-amber-50 text-amber-700"
                     }
                   />
+                  {req.staffRequired && (
+                    <Badge
+                      label="Operator Required"
+                      className="bg-purple-50 text-purple-700 border border-purple-200"
+                    />
+                  )}
                 </div>
                 <div className="font-display font-semibold text-[#1a3a5c] text-base">
                   {req.resource}
@@ -2939,12 +3016,6 @@ function AllocationsPage() {
                     label={al.status}
                     className={statusColor[al.status]}
                   />
-                  {al.staffDeployed && (
-                    <Badge
-                      label="👨‍⚕️ Staff Deployed"
-                      className="bg-amber-50 text-amber-700"
-                    />
-                  )}
                 </div>
                 <div className="font-display font-semibold text-[#1a3a5c]">
                   {al.resource}
