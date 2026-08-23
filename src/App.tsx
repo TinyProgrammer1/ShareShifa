@@ -1870,6 +1870,7 @@ function InventoryPage() {
   const [items, setItems] = useState<ResourceItem[]>(INVENTORY);
   const [showAdd, setShowAdd] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [formError, setFormError] = useState("");
   const [newItem, setNewItem] = useState({
   category: "devices" as ResourceItem["category"],
   name: "",
@@ -1881,10 +1882,49 @@ function InventoryPage() {
   price: "",          // string, not number
 });
 
+  useEffect(() => {
+    const loadResources = async () => {
+      const { data, error } = await supabase
+        .from("resources")
+        .select("id, category, name, quantity, unit, condition, certified, available, last_inspected, price")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        setFormError(`Resources could not be loaded: ${error.message}`);
+        return;
+      }
+
+      if (data && data.length > 0) {
+        setItems(data.map((resource) => ({
+          id: resource.id,
+          category: resource.category as ResourceItem["category"],
+          name: resource.name,
+          quantity: resource.quantity,
+          unit: resource.unit,
+          condition: resource.condition as ResourceItem["condition"],
+          certified: resource.certified,
+          available: resource.available,
+          lastInspected: resource.last_inspected,
+          price: resource.price ?? undefined,
+        })));
+      }
+    };
+
+    loadResources();
+  }, []);
+
   const toggleAvailability = (id: string) =>
-    setItems((items) =>
-      items.map((i) => (i.id === id ? { ...i, available: !i.available } : i))
-    );
+    setItems((items) => {
+      const item = items.find((resource) => resource.id === id);
+      if (!item) return items;
+
+      const available = !item.available;
+      supabase.from("resources").update({ available }).eq("id", id).then();
+
+      return items.map((resource) =>
+        resource.id === id ? { ...resource, available } : resource
+      );
+    });
 
   const filtered =
     activeCategory === "all"
@@ -1905,7 +1945,10 @@ function InventoryPage() {
           sub="Manage and certify resources available for inter-hospital allocation"
         />
         <button
-          onClick={() => setShowAdd(true)}
+          onClick={() => {
+            setFormError("");
+            setShowAdd(true);
+          }}
           className="bg-[#1a3a5c] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors whitespace-nowrap self-start"
         >
           + Post Resource
@@ -2002,6 +2045,18 @@ function InventoryPage() {
             </div>
             <div>
               <label className="text-xs font-medium text-[#1a2533] block mb-1">
+                Price
+              </label>
+              <input
+                type="text"
+                value={newItem.price}
+                onChange={(e) => setNewItem((n) => ({ ...n, price: e.target.value }))}
+                className="w-full border border-[#d8e3ef] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#2d7dd2]"
+                placeholder="e.g. 500 per unit"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-[#1a2533] block mb-1">
                 Serviceability Status
               </label>
               <select
@@ -2046,18 +2101,51 @@ function InventoryPage() {
           </div>
           <div className="flex gap-3 mt-4">
             <button
-              onClick={() => {
-                if (newItem.name) {
-                  setItems((items) => [
-                    {
-                      id: `r${Date.now()}`,
-                      ...newItem,
-                      lastInspected: new Date().toISOString().split("T")[0],
-                    },
-                    ...items,
-                  ]);
-                  setShowAdd(false);
+              onClick={async () => {
+                const name = newItem.name.trim();
+                if (!name) {
+                  setFormError("Please enter a resource name before posting.");
+                  return;
                 }
+
+                const { data: savedResource, error } = await supabase
+                  .from("resources")
+                  .insert({
+                    category: newItem.category,
+                    name,
+                    quantity: newItem.quantity,
+                    unit: newItem.unit,
+                    condition: newItem.condition,
+                    certified: newItem.certified,
+                    available: newItem.available,
+                    price: newItem.price || null,
+                  })
+                  .select("id, category, name, quantity, unit, condition, certified, available, last_inspected, price")
+                  .single();
+
+                if (error || !savedResource) {
+                  setFormError(`Resource could not be saved: ${error?.message ?? "Unknown error"}`);
+                  return;
+                }
+
+                setItems((items) => [
+                  {
+                    id: savedResource.id,
+                    category: savedResource.category as ResourceItem["category"],
+                    name: savedResource.name,
+                    quantity: savedResource.quantity,
+                    unit: savedResource.unit,
+                    condition: savedResource.condition as ResourceItem["condition"],
+                    certified: savedResource.certified,
+                    available: savedResource.available,
+                    lastInspected: savedResource.last_inspected,
+                    price: savedResource.price ?? undefined,
+                  },
+                  ...items,
+                ]);
+                setNewItem((item) => ({ ...item, name: "", price: "" }));
+                setFormError("");
+                setShowAdd(false);
               }}
               className="bg-[#1a3a5c] text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-[#234872] transition-colors"
             >
@@ -2122,7 +2210,9 @@ function InventoryPage() {
     }}
     className="text-xs px-3 py-1 rounded-full font-medium border border-[#d8e3ef] bg-[#f4f7fb] text-[#1a3a5c] hover:border-[#2d7dd2]"
   >
-    {item.price ? item.price : "Set rate"} ✎
+    {item.price
+      ? `${item.price.trim().startsWith("$") ? "" : "$ "}${item.price}`
+      : "Set rate"} ✎
   </button>
             </div>
           </div>
