@@ -955,10 +955,6 @@ const removeDept = (d: string) =>
 const handleFinalSubmit = async () => {
   setRegisterError("");
 
-<<<<<<< HEAD
-  // 1. Sign up the user
-=======
->>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email: form.adminEmail,
     password: form.tempPassword,
@@ -969,10 +965,6 @@ const handleFinalSubmit = async () => {
     return;
   }
 
-<<<<<<< HEAD
-  // 2. Insert the hospital
-=======
->>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   const { data: hospitalData, error: insertError } = await supabase
     .from("hospitals")
     .insert({
@@ -989,38 +981,6 @@ const handleFinalSubmit = async () => {
     return;
   }
 
-<<<<<<< HEAD
-  // 3. 🔥 NEW: Insert the subscription (billing plan)
-  // Fetch the default plan (you have only one, so get the first)
-  const { data: planData, error: planError } = await supabase
-    .from("subscription_plans")
-    .select("id")
-    .limit(1)
-    .single();
-
-  if (planError) {
-    setRegisterError("Could not find subscription plan. Please contact support.");
-    return;
-  }
-
-  const { error: subError } = await supabase
-    .from("hospital_subscriptions")
-    .insert({
-      hospital_id: hospitalData.id,
-      plan_id: planData.id,
-      billing_cycle: form.billingCycle,   // 'monthly' or 'annual'
-      status: 'active',
-      start_date: new Date().toISOString().split('T')[0],
-    });
-
-  if (subError) {
-    setRegisterError("Failed to set up billing. Please try again.");
-    return;
-  }
-
-  // 4. Proceed to success screen
-=======
->>>>>>> 1de2dedd69d965efee6ff5af5fc6fe55874ce25d
   setNewHospitalId(hospitalData.id);
   setSubmitted(true);
 };
