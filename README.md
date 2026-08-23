@@ -66,8 +66,11 @@
 ## 🗺️ Application Architecture
 
 ShareShifa Navigation Flow
-├── 🏠 Home ("home")                 -> Landing page & system impact metrics
-├── ℹ️ About ("about")               -> Platform mission, subscription plans & 4-step pathway
-├── 🩺 Resources ("resources")       -> Filterable catalog for diagnostics, beds & lab services
-├── 🤝 Partners ("partners")         -> Onboarding portal & verified hospital directory
-└── 📦 Requisitions ("requisitions") -> Incoming resource requests & pre-dispatch certification
+├── 🏠 Home                       -> Hero banner & live network impact metrics
+├── ℹ️ About                       -> Mission, 4-step pathway & subscription plans
+├── 🩺 Resource Categories        -> Filterable equipment, bed & lab listings
+│   ├── Take-Home Diagnostics
+│   ├── Patient Beds
+│   └── Lab Services & Imaging
+├── 🤝 Partner Network            -> Accredited facility directories & active counts
+└── 📝 Register / Onboarding      -> 48-hour hospital credential verification request
