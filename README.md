@@ -50,39 +50,14 @@
 </div>
 
 ## ✨ Key Features
+## ✨ Key Features
 
-<details open>
-<summary><b>1. Capacity Marketplace & Routing</b></summary>
-<br>
-
-* Real-time visibility into unused diagnostic machines, lab suites, and specialized beds.
-* Automated matching based on clinical urgency, geographic transport, and machine availability.
-</details>
-
-<details>
-<summary><b>2. Digital Credentialing Passport</b></summary>
-<br>
-
-* Instantly verifies visiting practitioner credentials, union standing, and malpractice coverage.
-* Generates temporary 24-hour "digital privilege waivers" so Hospital B's clinicians can operate at Hospital A.
-</details>
-
-<details>
-<summary><b>3. Transport Equity Engine</b></summary>
-<br>
-
-* Evaluates patient socioeconomic accessibility for cross-facility routing.
-* Automatically allocates a portion of inter-hospital cost savings to fund Non-Emergency Medical Transport (NEMT) for low-income patients.
-</details>
-
-<details>
-<summary><b>4. Automated Shadow Billing</b></summary>
-<br>
-
-* Tracks exact hourly machine/bed utilization fees between regional health authorities.
-* Complies with public healthcare regulations without direct patient charging.
-</details>
-
+* **Real-time Resource Marketplace:** Browse and list available clinical assets across partner hospitals, including **Take-Home Diagnostics** (ventilators, pumps, monitors), **Patient Beds** (hospital beds, mattresses, mobility aids), and **Lab Services & Imaging** (CBC panels, PCR assays, specimen slots).
+* **Smart Matching & Filtering:** Filter available medical equipment, beds, and diagnostic capacity by facility proximity, resource category, and clinical urgency.
+* **Streamlined Onboarding & Credential Verification:** Structured 48-hour hospital registration workflow that verifies facility credentials, accreditation, and department capabilities before granting network access.
+* **Pre-Dispatch Service Certification:** Lender certification workflow to verify equipment serviceability and lab specimen integrity before confirming transfers or dispatching resources.
+* **Tiered Network Subscriptions:** Flexible monthly and annual subscription plans giving accredited facilities access to capacity-sharing, scheduling, and regional network coordination tools.
+* **Live Impact & Allocation Analytics:** Real-time metrics tracking overall network activity, active allocations, listed resources, and total patients redirected.
 ---
 
 ## 🗺️ Application Architecture
