@@ -2,6 +2,8 @@
 
 # 🏥 ShareShifa
 
+> **Live Demo:** [shareshifa.vercel.app](https://shareshifa101.vercel.app/)
+
 ### *Unlocking Hospital Capacity Through B2B Asset Sharing*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
@@ -49,7 +51,6 @@
 
 </div>
 
-## ✨ Key Features
 ## ✨ Key Features
 
 * **Real-time Resource Marketplace:** Browse and list available clinical assets across partner hospitals, including **Take-Home Diagnostics** (ventilators, pumps, monitors), **Patient Beds** (hospital beds, mattresses, mobility aids), and **Lab Services & Imaging** (CBC panels, PCR assays, specimen slots).
